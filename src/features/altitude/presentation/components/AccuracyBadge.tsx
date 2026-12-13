@@ -7,10 +7,20 @@ interface AccuracyBadgeProps {
   source: string;
 }
 
+const SOURCE_LABELS: Record<string, string> = {
+  DEM_OFFLINE: 'DEM Offline',
+  DEM_API: 'DEM Online',
+  GPS_GEOID: 'GPS + Geoide',
+  FUSED: 'Fused',
+  GPS: 'GPS',
+  BAROMETER: 'Barómetro',
+};
+
 export const AccuracyBadge: React.FC<AccuracyBadgeProps> = ({ accuracyMeters, source }) => {
   const { colors } = useAppTheme();
 
   const getStatusColor = () => {
+    if (source === 'DEM_OFFLINE') return colors.success;
     if (accuracyMeters === null) return colors.warning;
     if (accuracyMeters <= 10) return colors.success;
     if (accuracyMeters <= 25) return colors.accent;
@@ -18,12 +28,13 @@ export const AccuracyBadge: React.FC<AccuracyBadgeProps> = ({ accuracyMeters, so
   };
 
   const statusColor = getStatusColor();
+  const displaySource = SOURCE_LABELS[source] ?? source;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}>
       <View style={[styles.dot, { backgroundColor: statusColor }]} />
       <Text style={[styles.text, { color: colors.textSecondary }]}>
-        Fuente: <Text style={{ color: colors.textPrimary, fontWeight: '600' }}>{source}</Text>
+        Fuente: <Text style={{ color: colors.textPrimary, fontWeight: '600' }}>{displaySource}</Text>
         {accuracyMeters !== null ? ` (±${Math.round(accuracyMeters)}m)` : ''}
       </Text>
     </View>

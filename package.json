@@ -9,11 +9,13 @@
     "expo-build-properties": "~57.0.22",
     "expo-constants": "~57.0.20",
     "expo-device": "~57.0.2",
+    "expo-file-system": "~57.0.7",
     "expo-font": "~57.0.4",
     "expo-glass-effect": "~57.0.4",
     "expo-image": "~57.0.5",
     "expo-linking": "~57.0.11",
     "expo-location": "~57.0.20",
+    "expo-network": "~57.0.3",
     "expo-router": "~57.0.24",
     "expo-sensors": "~57.0.3",
     "expo-splash-screen": "~57.0.9",
@@ -21,6 +23,7 @@
     "expo-symbols": "~57.0.3",
     "expo-system-ui": "~57.0.4",
     "expo-web-browser": "~57.0.3",
+    "fflate": "^0.8.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
@@ -50,7 +53,9 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "build": "npx eas-cli@latest build --platform android --profile production",
-    "build:apk": "npx eas-cli@latest build --platform android --profile preview"
+    "build:apk": "npx eas-cli@latest build --platform android --profile preview",
+    "build:local": "npx eas-cli@latest build --platform android --profile production --local",
+    "build:local:apk": "npx eas-cli@latest build --platform android --profile preview --local"
   },
   "private": true
 }

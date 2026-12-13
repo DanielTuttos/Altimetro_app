@@ -1,4 +1,10 @@
-export type AltitudeSource = 'GPS' | 'BAROMETER' | 'DEM_API' | 'FUSED';
+export type AltitudeSource =
+  | 'GPS'
+  | 'GPS_GEOID'
+  | 'BAROMETER'
+  | 'DEM_API'
+  | 'DEM_OFFLINE'
+  | 'FUSED';
 
 export interface AltitudeCoordinates {
   latitude: number;

@@ -4,20 +4,19 @@ import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads'
 import { useAppTheme } from '../../../../core/theme/use-app-theme';
 import { getAdMobBannerUnitId } from '../../infrastructure/admob.config';
 
-export const AdBanner: React.FC = () => {
+const REQUEST_OPTIONS = {
+  requestNonPersonalizedAdsOnly: true,
+};
+
+export const AdBanner: React.FC = React.memo(() => {
   const { colors } = useAppTheme();
   const [adLoaded, setAdLoaded] = React.useState(false);
-  const [retryKey, setRetryKey] = React.useState(0);
   const isMountedRef = React.useRef(false);
-  const retryTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      if (retryTimerRef.current) {
-        clearTimeout(retryTimerRef.current);
-      }
     };
   }, []);
 
@@ -33,20 +32,15 @@ export const AdBanner: React.FC = () => {
               backgroundColor: colors.surface,
               borderColor: colors.surfaceBorder,
               borderTopWidth: 1,
-              paddingVertical: 12,
-              minHeight: 74,
-              opacity: 1,
+              paddingVertical: 10,
             }
-          : styles.hiddenContainer,
+          : styles.unloadedContainer,
       ]}
     >
       <BannerAd
-        key={retryKey}
         unitId={adUnitId}
-        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-        requestOptions={{
-          requestNonPersonalizedAdsOnly: true,
-        }}
+        size={BannerAdSize.BANNER}
+        requestOptions={REQUEST_OPTIONS}
         onAdLoaded={() => {
           if (isMountedRef.current) {
             setAdLoaded(true);
@@ -58,20 +52,14 @@ export const AdBanner: React.FC = () => {
           }
           if (isMountedRef.current) {
             setAdLoaded(false);
-            if (retryTimerRef.current) {
-              clearTimeout(retryTimerRef.current);
-            }
-            retryTimerRef.current = setTimeout(() => {
-              if (isMountedRef.current) {
-                setRetryKey((prev) => prev + 1);
-              }
-            }, 60000);
           }
         }}
       />
     </View>
   );
-};
+});
+
+AdBanner.displayName = 'AdBanner';
 
 const styles = StyleSheet.create({
   container: {
@@ -81,10 +69,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
   },
-  hiddenContainer: {
-    opacity: 0,
-    height: 0,
-    overflow: 'hidden',
+  unloadedContainer: {
+    backgroundColor: 'transparent',
+    borderTopWidth: 0,
+    paddingVertical: 0,
   },
 });
-

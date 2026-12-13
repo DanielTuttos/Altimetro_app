@@ -2,18 +2,36 @@ import React, { useEffect } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAppTheme } from '../core/theme/use-app-theme';
-import { useAltitudeStore } from '../features/altitude/presentation/store/altitude.store';
-import { AltitudeDisplay } from '../features/altitude/presentation/components/AltitudeDisplay';
 import { AccuracyBadge } from '../features/altitude/presentation/components/AccuracyBadge';
+import { AltitudeDisplay } from '../features/altitude/presentation/components/AltitudeDisplay';
+import { OfflineStatusBanner } from '../features/altitude/presentation/components/OfflineStatusBanner';
+import { useAltitudeStore } from '../features/altitude/presentation/store/altitude.store';
+import { useOfflineElevationStore } from '../features/altitude/presentation/store/offline-elevation.store';
 import { AdBanner } from '../features/monetization/presentation/components/AdBanner';
+import { useSettingsStore } from '../features/settings/presentation/store/settings.store';
 
 export default function HomeScreen() {
   const { colors } = useAppTheme();
-  const { altitude, loading, permissionGranted, error, initialize, requestPermissions } = useAltitudeStore();
+  const { altitude, loading, permissionGranted, error, initialize, requestPermissions } =
+    useAltitudeStore();
+  const initOffline = useOfflineElevationStore((state) => state.initialize);
+  const syncForLocation = useOfflineElevationStore((state) => state.syncForLocation);
+  const loadSettings = useSettingsStore((state) => state.loadSettings);
 
   useEffect(() => {
-    initialize();
-  }, []);
+    void loadSettings();
+    void initOffline();
+    void initialize();
+  }, [initialize, initOffline, loadSettings]);
+
+  const latitude = altitude?.coordinates?.latitude ?? null;
+  const longitude = altitude?.coordinates?.longitude ?? null;
+
+  useEffect(() => {
+    if (latitude !== null && longitude !== null) {
+      void syncForLocation(latitude, longitude);
+    }
+  }, [latitude, longitude, syncForLocation]);
 
   const handleOpenSettings = () => {
     Linking.openSettings();
@@ -26,7 +44,10 @@ export default function HomeScreen() {
         <Text style={[styles.title, { color: colors.textPrimary }]}>Altímetro</Text>
         <TouchableOpacity
           onPress={() => router.push('/settings')}
-          style={[styles.settingsButton, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}
+          style={[
+            styles.settingsButton,
+            { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+          ]}
         >
           <Text style={{ color: colors.textPrimary, fontSize: 16 }}>⚙️</Text>
         </TouchableOpacity>
@@ -35,7 +56,12 @@ export default function HomeScreen() {
       {/* Contenido Principal */}
       <View style={styles.content}>
         {!permissionGranted ? (
-          <View style={[styles.permissionCard, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}>
+          <View
+            style={[
+              styles.permissionCard,
+              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+            ]}
+          >
             <Text style={[styles.permissionTitle, { color: colors.textPrimary }]}>
               Permiso de Ubicación Requerido
             </Text>
@@ -63,7 +89,12 @@ export default function HomeScreen() {
             </Text>
           </View>
         ) : error && !altitude ? (
-          <View style={[styles.permissionCard, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}>
+          <View
+            style={[
+              styles.permissionCard,
+              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+            ]}
+          >
             <Text style={[styles.permissionTitle, { color: colors.error }]}>
               Ubicación No Disponible
             </Text>
@@ -87,15 +118,21 @@ export default function HomeScreen() {
           altitude && (
             <>
               <AltitudeDisplay meters={altitude.meters} />
-              <AccuracyBadge accuracyMeters={altitude.verticalAccuracyMeters} source={altitude.source} />
+              <AccuracyBadge
+                accuracyMeters={altitude.verticalAccuracyMeters}
+                source={altitude.source}
+              />
 
               {altitude.coordinates && (
                 <View style={styles.coordsContainer}>
                   <Text style={[styles.coordsText, { color: colors.textSecondary }]}>
-                    Lat: {altitude.coordinates.latitude.toFixed(4)}° | Lng: {altitude.coordinates.longitude.toFixed(4)}°
+                    Lat: {altitude.coordinates.latitude.toFixed(4)}° | Lng:{' '}
+                    {altitude.coordinates.longitude.toFixed(4)}°
                   </Text>
                 </View>
               )}
+
+              <OfflineStatusBanner />
             </>
           )
         )}
@@ -184,7 +221,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   coordsContainer: {
-    marginTop: 20,
+    marginTop: 16,
   },
   coordsText: {
     fontSize: 13,
